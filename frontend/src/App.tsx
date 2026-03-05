@@ -1,0 +1,113 @@
+// src/App.tsx
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider } from '@/context/AuthContext'
+import ProtectedRoute from '@/components/ProtectedRoute'
+import MainLayout    from '@/components/MainLayout'
+
+// Páginas públicas
+import Home      from '@/pages/Home'
+import Login     from '@/pages/Login'
+import SemAcesso from '@/pages/SemAcesso'
+
+// Páginas protegidas
+import Dashboard  from '@/pages/Dashboard'
+import Estoque    from '@/pages/func/Estoque'
+import Produtos   from '@/pages/func/Produtos'
+import Clientes   from '@/pages/func/Clientes'
+import Relatorios from '@/pages/admin/Relatorios'
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+
+          {/* ── Públicas (sem layout) ──────────────────────── */}
+          <Route path="/"           element={<Home />}      />
+          <Route path="/login"      element={<Login />}     />
+          <Route path="/sem-acesso" element={<SemAcesso />} />
+
+          {/* ── Protegidas (com MainLayout) ────────────────── */}
+          <Route path="/dashboard" element={
+            <ProtectedRoute page="dashboard">
+              <MainLayout><Dashboard /></MainLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/estoque" element={
+            <ProtectedRoute page="estoque">
+              <MainLayout><Estoque /></MainLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/produtos" element={
+            <ProtectedRoute page="produtos">
+              <MainLayout><Produtos /></MainLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/clientes" element={
+            <ProtectedRoute page="clientes">
+              <MainLayout><Clientes /></MainLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/relatorios" element={
+            <ProtectedRoute page="relatorios">
+              <MainLayout><Relatorios /></MainLayout>
+            </ProtectedRoute>
+          } />
+
+          {/*
+          ── Próximas páginas (descomentar ao criar) ────────
+
+          <Route path="/vendas" element={
+            <ProtectedRoute page="vendas">
+              <MainLayout><Vendas /></MainLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/scanner" element={
+            <ProtectedRoute page="scanner">
+              <MainLayout><Scanner /></MainLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/comprovante" element={
+            <ProtectedRoute page="comprovante">
+              <MainLayout><Comprovante /></MainLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/historico-vendas" element={
+            <ProtectedRoute page="historico-vendas">
+              <MainLayout><HistoricoVendas /></MainLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/financeiro" element={
+            <ProtectedRoute page="financeiro">
+              <MainLayout><Financeiro /></MainLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/usuarios" element={
+            <ProtectedRoute page="usuarios">
+              <MainLayout><Usuarios /></MainLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/notificacoes" element={
+            <ProtectedRoute page="notificacoes">
+              <MainLayout><Notificacoes /></MainLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/configuracoes" element={
+            <ProtectedRoute page="configuracoes">
+              <MainLayout><Configuracoes /></MainLayout>
+            </ProtectedRoute>
+          } />
+          */}
+
+          {/* ── Fallback ──────────────────────────────────── */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  )
+}
