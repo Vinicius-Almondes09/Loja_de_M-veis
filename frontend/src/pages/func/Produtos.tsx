@@ -5,21 +5,25 @@ import {
   Plus, Download, Edit2, Trash2, Eye, Tag, Star,
   CheckCircle2, ChevronUp, ChevronDown, Search, Package,
   Filter, AlertTriangle, X, Save, Layers,
-  TrendingDown, BarChart2, Grid, List, ChevronRight,
+  TrendingDown, TrendingUp, BarChart2, Grid, List, ChevronRight,
   Palette, Ruler, Zap, Shield, Hash, Type, Building2,
   Calendar, Box, DollarSign, Warehouse, FileText, Sparkles,
+  RefreshCw,
 } from "lucide-react";
 
-// ─── Paleta ───────────────────────────────────────────────────────────────────
+// ─── Paleta (idêntica ao Clientes) ────────────────────────────────────────────
 const C = {
   bg:     "#B8C4D4",
   card:   "#ffffff",
   border: "#E8EDF4",
   blue:   "#1B3A8A",
+  blueM:  "#2563EB",
   orange: "#F5A623",
   text:   "#0F172A",
   sub:    "#64748B",
   muted:  "#94A3B8",
+  success:"#10B981",
+  danger: "#EF4444",
 };
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -85,11 +89,11 @@ const SUBCATEGORIES: Record<string,string[]> = {
   Móveis:        ["Rack","Painel TV","Armário","Estante","Prateleira","Suporte","Bancada","Nicho"],
   Outros:        ["Geral","Personalizado"],
 };
-const BRANDS  = ["Inova","Azamerica","Furukawa","Multivisão","Aquário","Megabox","Vinik","Cabletech","Intelbras","Elsys","Claro","Sky","Outros"];
-const COLORS  = ["Preto","Branco","Cinza","Prata","Dourado","Azul","Vermelho","Verde","Amadeirado","Bege","Marrom","Personalizado"];
-const MATERIALS = ["ABS","Alumínio","Aço","MDF","MDP","Madeira Maciça","Vidro","Nylon","Cobre+PVC","Plástico ABS","Metal","Fibra de Vidro","Personalizado"];
-const UNITS   = ["un","cx","rl","kit","par","m","pc","Personalizado"];
-const VOLTAGES= ["—","110V","220V","Bivolt","5V USB","12V","24V","Sem voltagem","Personalizado"];
+const BRANDS   = ["Inova","Azamerica","Furukawa","Multivisão","Aquário","Megabox","Vinik","Cabletech","Intelbras","Elsys","Claro","Sky","Outros"];
+const COLORS   = ["Preto","Branco","Cinza","Prata","Dourado","Azul","Vermelho","Verde","Amadeirado","Bege","Marrom","Personalizado"];
+const MATERIALS= ["ABS","Alumínio","Aço","MDF","MDP","Madeira Maciça","Vidro","Nylon","Cobre+PVC","Plástico ABS","Metal","Fibra de Vidro","Personalizado"];
+const UNITS    = ["un","cx","rl","kit","par","m","pc","Personalizado"];
+const VOLTAGES = ["—","110V","220V","Bivolt","5V USB","12V","24V","Sem voltagem","Personalizado"];
 const CAT_COLOR: Record<string,string> = {
   Antenas:"#2563EB", Receptores:"#8B5CF6", Cabos:"#F59E0B",
   Suportes:"#10B981", Acessórios:"#0891B2", TVs:"#EF4444",
@@ -116,6 +120,47 @@ const newProduct = (): Omit<Product,"id"> => ({
   weight:"", dimensions:"", voltage:"—", voltageCustom:"", warranty:"12 meses", price:0, cost:0, stock:0,
   minStock:5, unit:"un", unitCustom:"", description:"", features:"", active:true, rating:0, tags:[],
 });
+
+// ─── KPI Card (mesmo padrão do Clientes) ─────────────────────────────────────
+function KpiCard({ label, value, icon, accent, trend, trendNote }: {
+  label:string; value:string; icon:string;
+  accent:string; trend:number; trendNote:string;
+}) {
+  const [hov, setHov] = useState(false);
+  const up = trend >= 0;
+  return (
+    <div
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        background:C.card, borderRadius:16, padding:"22px 22px 18px",
+        border:`1px solid ${hov ? accent+"44" : C.border}`,
+        boxShadow: hov ? `0 6px 24px ${accent}18` : "0 1px 4px rgba(15,23,42,0.06)",
+        display:"flex", flexDirection:"column", gap:14,
+        transition:"all 0.2s", cursor:"default", position:"relative", overflow:"hidden",
+      }}>
+      <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:`linear-gradient(90deg,${accent},${accent}66)`,borderRadius:"16px 16px 0 0"}}/>
+      <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between"}}>
+        <div style={{width:44,height:44,borderRadius:12,background:`${accent}12`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22}}>
+          {icon}
+        </div>
+        <span style={{display:"flex",alignItems:"center",gap:3,fontSize:11,fontWeight:700,padding:"3px 8px",borderRadius:20,background:up?"#DCFCE7":"#FEE2E2",color:up?"#16A34A":"#DC2626"}}>
+          {up ? <TrendingUp size={10}/> : <TrendingDown size={10}/>} {up?"+":""}{trend}%
+        </span>
+      </div>
+      <div>
+        <div style={{fontSize:28,fontWeight:900,color:accent,letterSpacing:"-0.5px",lineHeight:1}}>{value}</div>
+        <div style={{fontSize:13,color:C.sub,marginTop:4,fontWeight:500}}>{label}</div>
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:8}}>
+        <div style={{height:3,borderRadius:3,background:C.border,flex:1,overflow:"hidden"}}>
+          <div style={{height:"100%",width:`${Math.min(100,Math.abs(trend)*4+40)}%`,background:`linear-gradient(90deg,${accent},${accent}aa)`,borderRadius:3,transition:"width 0.6s"}}/>
+        </div>
+        <span style={{fontSize:11,color:C.muted,whiteSpace:"nowrap" as const}}>{trendNote}</span>
+      </div>
+    </div>
+  );
+}
 
 // ─── Stars ────────────────────────────────────────────────────────────────────
 function Stars({ rating, size=11 }: { rating:number; size?:number }) {
@@ -192,8 +237,9 @@ function ModalDetail({ p, onClose, onEdit, isADM }:{p:Product;onClose:()=>void;o
   return (
     <div style={{position:"fixed",inset:0,background:"rgba(15,23,42,0.6)",backdropFilter:"blur(8px)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}} onClick={onClose}>
       <div onClick={e=>e.stopPropagation()} style={{background:C.card,borderRadius:22,width:"100%",maxWidth:580,maxHeight:"90vh",overflowY:"auto",boxShadow:"0 24px 64px rgba(15,23,42,0.22)"}}>
-        <div style={{background:`linear-gradient(135deg,${cc},${cc}BB)`,padding:"24px 28px",borderRadius:"22px 22px 0 0",position:"relative",overflow:"hidden"}}>
+        <div style={{background:`linear-gradient(135deg,${C.blue},${C.blueM})`,padding:"24px 28px",borderRadius:"22px 22px 0 0",position:"relative",overflow:"hidden"}}>
           <div style={{position:"absolute",right:-20,top:-20,width:120,height:120,borderRadius:"50%",background:"rgba(255,255,255,0.08)"}}/>
+          <div style={{position:"absolute",left:-20,bottom:-30,width:100,height:100,borderRadius:"50%",background:`${C.orange}14`}}/>
           <button onClick={onClose} style={{position:"absolute",top:14,right:14,background:"rgba(255,255,255,0.18)",border:"none",borderRadius:8,padding:"5px 10px",cursor:"pointer",color:"#fff",fontSize:16,lineHeight:1}}>✕</button>
           <div style={{display:"flex",alignItems:"center",gap:14}}>
             <div style={{width:52,height:52,borderRadius:15,background:"rgba(255,255,255,0.20)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
@@ -268,14 +314,14 @@ function ModalDetail({ p, onClose, onEdit, isADM }:{p:Product;onClose:()=>void;o
               <p style={{fontSize:11,fontWeight:700,color:C.muted,margin:"0 0 6px",textTransform:"uppercase",letterSpacing:"0.07em"}}>Características</p>
               <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
                 {p.features.split(",").map((f,i)=>(
-                  <span key={i} style={{fontSize:11,background:`${cc}14`,color:cc,border:`1px solid ${cc}30`,borderRadius:20,padding:"3px 10px",fontWeight:600}}>{f.trim()}</span>
+                  <span key={i} style={{fontSize:11,background:`${C.blueM}14`,color:C.blueM,border:`1px solid ${C.blueM}30`,borderRadius:20,padding:"3px 10px",fontWeight:600}}>{f.trim()}</span>
                 ))}
               </div>
             </div>
           )}
           {isADM && (
             <div style={{display:"flex",gap:10,marginTop:20,paddingTop:16,borderTop:`1px solid ${C.border}`}}>
-              <button onClick={onEdit} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:7,background:`linear-gradient(135deg,${C.blue},#2563EB)`,border:"none",borderRadius:10,padding:"11px",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>
+              <button onClick={onEdit} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:7,background:`linear-gradient(135deg,${C.blue},${C.blueM})`,border:"none",borderRadius:10,padding:"11px",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",boxShadow:`0 4px 14px ${C.blueM}33`}}>
                 <Edit2 size={14}/> Editar Produto
               </button>
               <button onClick={onClose} style={{flex:1,padding:"11px",borderRadius:10,border:`1px solid ${C.border}`,background:C.card,color:C.sub,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>Fechar</button>
@@ -311,7 +357,6 @@ function ModalForm({ initial, onClose, onSave }: {
   const [form, setForm] = useState<Omit<Product,"id">>({ ...blank, ...initial });
   const [tab, setTab] = useState<"identity"|"specs"|"pricing"|"desc">("identity");
   const [tagInput, setTagInput] = useState("");
-  const cc = CAT_COLOR[form.category] ?? C.blue;
 
   const set = <K extends keyof Omit<Product,"id">>(k: K, v: Omit<Product,"id">[K]) =>
     setForm(f => ({
@@ -325,10 +370,10 @@ function ModalForm({ initial, onClose, onSave }: {
   };
 
   const TABS = [
-    { key:"identity", label:"Identidade",   emoji:"🏷️"  },
-    { key:"specs",    label:"Especificações",emoji:"⚙️"  },
+    { key:"identity", label:"Identidade",      emoji:"🏷️" },
+    { key:"specs",    label:"Especificações",   emoji:"⚙️" },
     { key:"pricing",  label:"Preços & Estoque", emoji:"💰" },
-    { key:"desc",     label:"Descrição",     emoji:"📝"  },
+    { key:"desc",     label:"Descrição",        emoji:"📝" },
   ] as const;
 
   const margin = form.price > 0 ? ((form.price - form.cost) / form.price * 100) : 0;
@@ -338,11 +383,11 @@ function ModalForm({ initial, onClose, onSave }: {
     <div style={{position:"fixed",inset:0,background:"rgba(15,23,42,0.70)",backdropFilter:"blur(10px)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}} onClick={onClose}>
       <div onClick={e=>e.stopPropagation()} style={{background:C.bg,borderRadius:24,width:"100%",maxWidth:660,maxHeight:"94vh",display:"flex",flexDirection:"column",boxShadow:"0 32px 80px rgba(15,23,42,0.28)"}}>
 
-        {/* ── Header ── */}
+        {/* Header */}
         <div style={{padding:"20px 26px 0",flexShrink:0}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16}}>
             <div style={{display:"flex",alignItems:"center",gap:12}}>
-              <div style={{width:44,height:44,borderRadius:14,background:`linear-gradient(135deg,${cc},${cc}BB)`,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:`0 6px 18px ${cc}44`}}>
+              <div style={{width:44,height:44,borderRadius:14,background:`linear-gradient(135deg,${C.blue},${C.blueM})`,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:`0 6px 18px ${C.blueM}44`}}>
                 <Package size={20} color="#fff"/>
               </div>
               <div>
@@ -359,21 +404,21 @@ function ModalForm({ initial, onClose, onSave }: {
           <div style={{display:"flex",gap:2,background:"#F1F5F9",borderRadius:12,padding:4}}>
             {TABS.map(t=>(
               <button key={t.key} onClick={()=>setTab(t.key)}
-                style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,padding:"8px 6px",border:"none",background:tab===t.key?"#fff":"transparent",cursor:"pointer",fontSize:11,fontWeight:tab===t.key?700:500,color:tab===t.key?cc:C.muted,borderRadius:9,fontFamily:"inherit",transition:"all 0.15s",boxShadow:tab===t.key?"0 2px 8px rgba(0,0,0,0.08)":"none",whiteSpace:"nowrap"}}>
-                <span>{t.emoji}</span><span style={{display:"none"}}>{t.label}</span>
-                <span className="tab-label" style={{}}>{t.label}</span>
+                style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,padding:"8px 6px",border:"none",background:tab===t.key?"#fff":"transparent",cursor:"pointer",fontSize:11,fontWeight:tab===t.key?700:500,color:tab===t.key?C.blueM:C.muted,borderRadius:9,fontFamily:"inherit",transition:"all 0.15s",boxShadow:tab===t.key?"0 2px 8px rgba(0,0,0,0.08)":"none",whiteSpace:"nowrap"}}>
+                <span>{t.emoji}</span>
+                <span>{t.label}</span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* ── Conteúdo ── */}
+        {/* Conteúdo */}
         <div style={{flex:1,overflowY:"auto",padding:"20px 26px"}}>
 
-          {/* ── ABA: IDENTIDADE ── */}
+          {/* ABA: IDENTIDADE */}
           {tab==="identity" && (
             <div>
-              <SectionTitle icon={<Hash size={16} color={C.blue}/>} title="Identificação" subtitle="Código, nome e classificação do produto"/>
+              <SectionTitle icon={<Hash size={16} color={C.blueM}/>} title="Identificação" subtitle="Código, nome e classificação do produto"/>
               <div style={{display:"grid",gridTemplateColumns:"140px 1fr",gap:12,marginBottom:12}}>
                 <Field label="Código *" icon={<Hash size={10} color={C.muted}/>}>
                   <input value={form.code} onChange={e=>set("code",e.target.value)} placeholder="Ex: MOV-001" style={inp}/>
@@ -398,14 +443,7 @@ function ModalForm({ initial, onClose, onSave }: {
 
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 90px",gap:12,marginBottom:16}}>
                 <Field label="Marca" icon={<Building2 size={10} color={C.muted}/>}>
-                  <SelectCustom
-                    value={form.brand}
-                    customValue={form.brandCustom}
-                    onChange={v=>set("brand",v)}
-                    onCustomChange={v=>set("brandCustom",v)}
-                    options={BRANDS}
-                    placeholder="Informe a marca…"
-                  />
+                  <SelectCustom value={form.brand} customValue={form.brandCustom} onChange={v=>set("brand",v)} onCustomChange={v=>set("brandCustom",v)} options={BRANDS} placeholder="Informe a marca…"/>
                 </Field>
                 <Field label="Modelo" icon={<Box size={10} color={C.muted}/>}>
                   <input value={form.model} onChange={e=>set("model",e.target.value)} placeholder="Ex: S1007, MV-A55" style={inp}/>
@@ -421,7 +459,7 @@ function ModalForm({ initial, onClose, onSave }: {
                 <div style={{display:"flex",gap:8}}>
                   {([true,false] as const).map(v=>(
                     <button key={String(v)} onClick={()=>set("active",v)}
-                      style={{flex:1,padding:"11px 16px",borderRadius:11,border:`1.5px solid ${form.active===v?(v?"#10B981":"#EF4444"):C.border}`,background:form.active===v?(v?"#F0FDF4":"#FEF2F2"):"#F8FAFC",color:form.active===v?(v?"#059669":"#DC2626"):C.muted,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",display:"flex",alignItems:"center",justifyContent:"center",gap:7,transition:"all 0.15s"}}>
+                      style={{flex:1,padding:"11px 16px",borderRadius:11,border:`1.5px solid ${form.active===v?(v?C.success:C.danger):C.border}`,background:form.active===v?(v?"#F0FDF4":"#FEF2F2"):"#F8FAFC",color:form.active===v?(v?C.success:C.danger):C.muted,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",display:"flex",alignItems:"center",justifyContent:"center",gap:7,transition:"all 0.15s"}}>
                       <span style={{fontSize:16}}>{v?"✓":"✗"}</span> {v?"Produto Ativo":"Inativo"}
                     </button>
                   ))}
@@ -434,44 +472,30 @@ function ModalForm({ initial, onClose, onSave }: {
                 <div style={{display:"flex",gap:6,marginBottom:8,flexWrap:"wrap",minHeight:32}}>
                   {form.tags.length===0 && <span style={{fontSize:12,color:C.muted,alignSelf:"center"}}>Nenhuma tag adicionada</span>}
                   {form.tags.map(t=>(
-                    <span key={t} style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:12,background:`${cc}14`,color:cc,border:`1px solid ${cc}30`,borderRadius:20,padding:"4px 11px",fontWeight:600}}>
+                    <span key={t} style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:12,background:`${C.blueM}14`,color:C.blueM,border:`1px solid ${C.blueM}30`,borderRadius:20,padding:"4px 11px",fontWeight:600}}>
                       {t}
-                      <button onClick={()=>set("tags",form.tags.filter(x=>x!==t))} style={{background:"none",border:"none",cursor:"pointer",color:cc,lineHeight:0,padding:0,opacity:0.7}}><X size={10}/></button>
+                      <button onClick={()=>set("tags",form.tags.filter(x=>x!==t))} style={{background:"none",border:"none",cursor:"pointer",color:C.blueM,lineHeight:0,padding:0,opacity:0.7}}><X size={10}/></button>
                     </span>
                   ))}
                 </div>
                 <div style={{display:"flex",gap:8}}>
                   <input value={tagInput} onChange={e=>setTagInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&(e.preventDefault(),addTag())} placeholder="Ex: Top Vendas, Promoção, Destaque, Novo…" style={{...inp,flex:1}}/>
-                  <button onClick={addTag} style={{background:`linear-gradient(135deg,${cc},${cc}BB)`,border:"none",borderRadius:10,padding:"10px 16px",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}>+ Adicionar</button>
+                  <button onClick={addTag} style={{background:`linear-gradient(135deg,${C.blue},${C.blueM})`,border:"none",borderRadius:10,padding:"10px 16px",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}>+ Adicionar</button>
                 </div>
               </div>
             </div>
           )}
 
-          {/* ── ABA: ESPECIFICAÇÕES ── */}
+          {/* ABA: ESPECIFICAÇÕES */}
           {tab==="specs" && (
             <div>
               <SectionTitle icon={<Ruler size={16} color="#8B5CF6"/>} title="Especificações Físicas" subtitle="Dimensões, materiais e propriedades do produto"/>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:12}}>
                 <Field label="Cor / Acabamento" icon={<Palette size={10} color={C.muted}/>}>
-                  <SelectCustom
-                    value={form.color}
-                    customValue={form.colorCustom}
-                    onChange={v=>set("color",v)}
-                    onCustomChange={v=>set("colorCustom",v)}
-                    options={COLORS}
-                    placeholder="Ex: Amadeirado Natural, Bicolor…"
-                  />
+                  <SelectCustom value={form.color} customValue={form.colorCustom} onChange={v=>set("color",v)} onCustomChange={v=>set("colorCustom",v)} options={COLORS} placeholder="Ex: Amadeirado Natural, Bicolor…"/>
                 </Field>
                 <Field label="Material Principal" icon={<Box size={10} color={C.muted}/>}>
-                  <SelectCustom
-                    value={form.material}
-                    customValue={form.materialCustom}
-                    onChange={v=>set("material",v)}
-                    onCustomChange={v=>set("materialCustom",v)}
-                    options={MATERIALS}
-                    placeholder="Ex: MDF + Tampo de Vidro…"
-                  />
+                  <SelectCustom value={form.material} customValue={form.materialCustom} onChange={v=>set("material",v)} onCustomChange={v=>set("materialCustom",v)} options={MATERIALS} placeholder="Ex: MDF + Tampo de Vidro…"/>
                 </Field>
                 <Field label="Peso" icon={<Ruler size={10} color={C.muted}/>}>
                   <input value={form.weight} onChange={e=>set("weight",e.target.value)} placeholder="Ex: 12,5 kg" style={inp}/>
@@ -480,14 +504,7 @@ function ModalForm({ initial, onClose, onSave }: {
                   <input value={form.dimensions} onChange={e=>set("dimensions",e.target.value)} placeholder="Ex: 180×60×75cm" style={inp}/>
                 </Field>
                 <Field label="Voltagem / Alimentação" icon={<Zap size={10} color={C.muted}/>}>
-                  <SelectCustom
-                    value={form.voltage}
-                    customValue={form.voltageCustom}
-                    onChange={v=>set("voltage",v)}
-                    onCustomChange={v=>set("voltageCustom",v)}
-                    options={VOLTAGES}
-                    placeholder="Ex: 9V DC, PoE, Solar…"
-                  />
+                  <SelectCustom value={form.voltage} customValue={form.voltageCustom} onChange={v=>set("voltage",v)} onCustomChange={v=>set("voltageCustom",v)} options={VOLTAGES} placeholder="Ex: 9V DC, PoE, Solar…"/>
                 </Field>
                 <Field label="Garantia" icon={<Shield size={10} color={C.muted}/>}>
                   <input value={form.warranty} onChange={e=>set("warranty",e.target.value)} placeholder="Ex: 12 meses, 2 anos, Sem garantia" style={inp}/>
@@ -498,9 +515,9 @@ function ModalForm({ initial, onClose, onSave }: {
               <div style={{marginBottom:12}}>
                 <label style={lbl}><Star size={10} color={C.muted}/>Avaliação (0.0 – 5.0)</label>
                 <div style={{display:"flex",alignItems:"center",gap:12}}>
-                  <input type="range" min={0} max={5} step={0.1} value={form.rating} onChange={e=>set("rating",parseFloat(e.target.value))} style={{flex:1,accentColor:cc}}/>
-                  <div style={{background:`${cc}14`,borderRadius:8,padding:"6px 14px",minWidth:52,textAlign:"center"}}>
-                    <span style={{fontSize:15,fontWeight:900,color:cc}}>{form.rating.toFixed(1)}</span>
+                  <input type="range" min={0} max={5} step={0.1} value={form.rating} onChange={e=>set("rating",parseFloat(e.target.value))} style={{flex:1,accentColor:C.blueM}}/>
+                  <div style={{background:`${C.blueM}14`,borderRadius:8,padding:"6px 14px",minWidth:52,textAlign:"center"}}>
+                    <span style={{fontSize:15,fontWeight:900,color:C.blueM}}>{form.rating.toFixed(1)}</span>
                   </div>
                   <Stars rating={form.rating} size={13}/>
                 </div>
@@ -508,17 +525,17 @@ function ModalForm({ initial, onClose, onSave }: {
               <div>
                 <label style={lbl}><Tag size={10} color={C.muted}/>Características Técnicas <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,color:C.muted}}>(separadas por vírgula)</span></label>
                 <textarea value={form.features} onChange={e=>set("features",e.target.value)}
-                  placeholder="Ex: Full HD 1080p, HDMI, USB 3.0, Wi-Fi 5GHz, Bluetooth 5.0, Cor Resistente à UV…"
+                  placeholder="Ex: Full HD 1080p, HDMI, USB 3.0, Wi-Fi 5GHz, Bluetooth 5.0…"
                   style={{...inp,minHeight:80,resize:"vertical",lineHeight:1.7}}/>
                 <p style={{fontSize:11,color:C.muted,margin:"4px 0 0",display:"flex",alignItems:"center",gap:4}}><Sparkles size={10}/>Cada item separado por vírgula vira um badge na visualização do produto.</p>
               </div>
             </div>
           )}
 
-          {/* ── ABA: PREÇOS & ESTOQUE ── */}
+          {/* ABA: PREÇOS & ESTOQUE */}
           {tab==="pricing" && (
             <div>
-              <SectionTitle icon={<DollarSign size={16} color="#059669"/>} title="Precificação" subtitle="Valores de venda, custo e margem de lucro"/>
+              <SectionTitle icon={<DollarSign size={16} color={C.success}/>} title="Precificação" subtitle="Valores de venda, custo e margem de lucro"/>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:16}}>
                 <Field label="Preço de Venda (R$) *" icon={<DollarSign size={10} color={C.muted}/>}>
                   <input type="number" min={0} step={0.01} value={form.price||""} onChange={e=>set("price",parseFloat(e.target.value)||0)} placeholder="0,00" style={inp}/>
@@ -528,13 +545,12 @@ function ModalForm({ initial, onClose, onSave }: {
                 </Field>
               </div>
 
-              {/* Margem calculada ao vivo */}
               {form.price > 0 && (
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:18}}>
                   {[
-                    {label:"Margem Bruta", value:`${margin.toFixed(1)}%`, color:margin>=40?"#059669":margin>=20?"#D97706":"#DC2626", bg:margin>=40?"#F0FDF4":margin>=20?"#FFFBEB":"#FEF2F2"},
-                    {label:"Lucro Unitário", value:fmtBRL(profit), color:"#059669", bg:"#F0FDF4"},
-                    {label:"Fator de Markup", value:`${form.cost>0?(form.price/form.cost).toFixed(2):"—"}x`, color:C.blue, bg:"#EFF6FF"},
+                    {label:"Margem Bruta",    value:`${margin.toFixed(1)}%`,                              color:margin>=40?C.success:margin>=20?"#D97706":C.danger, bg:margin>=40?"#F0FDF4":margin>=20?"#FFFBEB":"#FEF2F2"},
+                    {label:"Lucro Unitário",  value:fmtBRL(profit),                                       color:C.success, bg:"#F0FDF4"},
+                    {label:"Fator de Markup", value:`${form.cost>0?(form.price/form.cost).toFixed(2):"—"}x`, color:C.blueM, bg:"#EFF6FF"},
                   ].map(m=>(
                     <div key={m.label} style={{background:m.bg,borderRadius:12,padding:"12px 14px",textAlign:"center"}}>
                       <p style={{fontSize:10,color:C.muted,margin:"0 0 4px",textTransform:"uppercase",letterSpacing:"0.06em"}}>{m.label}</p>
@@ -553,14 +569,7 @@ function ModalForm({ initial, onClose, onSave }: {
                   <input type="number" min={1} value={form.minStock||""} onChange={e=>set("minStock",parseInt(e.target.value)||1)} placeholder="5" style={inp}/>
                 </Field>
                 <Field label="Unidade" icon={<Box size={10} color={C.muted}/>}>
-                  <SelectCustom
-                    value={form.unit}
-                    customValue={form.unitCustom}
-                    onChange={v=>set("unit",v)}
-                    onCustomChange={v=>set("unitCustom",v)}
-                    options={UNITS}
-                    placeholder="Ex: pç, m², lt…"
-                  />
+                  <SelectCustom value={form.unit} customValue={form.unitCustom} onChange={v=>set("unit",v)} onCustomChange={v=>set("unitCustom",v)} options={UNITS} placeholder="Ex: pç, m², lt…"/>
                 </Field>
               </div>
               {form.stock > 0 && form.minStock > 0 && (
@@ -577,14 +586,14 @@ function ModalForm({ initial, onClose, onSave }: {
             </div>
           )}
 
-          {/* ── ABA: DESCRIÇÃO ── */}
+          {/* ABA: DESCRIÇÃO */}
           {tab==="desc" && (
             <div>
               <SectionTitle icon={<FileText size={16} color="#6366F1"/>} title="Descrição do Produto" subtitle="Texto completo exibido na ficha técnica"/>
               <div>
                 <label style={lbl}><FileText size={10} color={C.muted}/>Descrição Detalhada</label>
                 <textarea value={form.description} onChange={e=>set("description",e.target.value)}
-                  placeholder="Descreva o produto com todos os detalhes relevantes para o cliente: finalidade, diferenciais, instruções de uso, compatibilidades, observações importantes…"
+                  placeholder="Descreva o produto com todos os detalhes relevantes para o cliente…"
                   style={{...inp,minHeight:200,resize:"vertical",lineHeight:1.8}}/>
                 <div style={{display:"flex",justifyContent:"flex-end",marginTop:4}}>
                   <span style={{fontSize:11,color:C.muted}}>{form.description.length} caracteres</span>
@@ -594,11 +603,11 @@ function ModalForm({ initial, onClose, onSave }: {
           )}
         </div>
 
-        {/* ── Footer ── */}
+        {/* Footer */}
         <div style={{padding:"14px 26px",borderTop:`1px solid ${C.border}`,display:"flex",gap:10,flexShrink:0,background:"#F8FAFC",borderRadius:"0 0 24px 24px"}}>
           <button onClick={onClose} style={{flex:1,padding:"12px",borderRadius:11,border:`1px solid ${C.border}`,background:C.card,color:C.sub,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>Cancelar</button>
           <button onClick={()=>{onSave(form);onClose();}}
-            style={{flex:2,display:"flex",alignItems:"center",justifyContent:"center",gap:8,background:`linear-gradient(135deg,${C.blue},#2563EB)`,border:"none",borderRadius:11,padding:"12px",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",boxShadow:`0 4px 16px ${C.blue}44`}}>
+            style={{flex:2,display:"flex",alignItems:"center",justifyContent:"center",gap:8,background:`linear-gradient(135deg,${C.blue},${C.blueM})`,border:"none",borderRadius:11,padding:"12px",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",boxShadow:`0 4px 16px ${C.blueM}44`}}>
             <Save size={14}/> {initial?.id ? "Salvar Alterações" : "Cadastrar Produto"}
           </button>
         </div>
@@ -621,7 +630,7 @@ function ModalBatch({ onClose, onSave }:{onClose:()=>void;onSave:(items:Omit<Pro
         <div style={{padding:"20px 24px",borderBottom:`1px solid ${C.border}`,display:"flex",alignItems:"center",justifyContent:"space-between",flexShrink:0}}>
           <div style={{display:"flex",alignItems:"center",gap:12}}>
             <div style={{width:42,height:42,borderRadius:12,background:"#EFF6FF",display:"flex",alignItems:"center",justifyContent:"center"}}>
-              <Layers size={18} color={C.blue}/>
+              <Layers size={18} color={C.blueM}/>
             </div>
             <div>
               <h2 style={{fontSize:15,fontWeight:800,color:C.text,margin:0}}>Cadastro em Lote</h2>
@@ -631,55 +640,52 @@ function ModalBatch({ onClose, onSave }:{onClose:()=>void;onSave:(items:Omit<Pro
           <button onClick={onClose} style={{width:34,height:34,background:"#F1F5F9",border:"none",borderRadius:10,cursor:"pointer",color:C.sub,display:"flex",alignItems:"center",justifyContent:"center"}}><X size={16}/></button>
         </div>
         <div style={{flex:1,overflowY:"auto",padding:"16px 24px"}}>
-          {items.map((item,i)=>{
-            const cc = CAT_COLOR[item.category] ?? C.blue;
-            return (
-              <div key={i} style={{background:"#F8FAFC",border:`1.5px solid ${C.border}`,borderRadius:14,padding:"16px",marginBottom:12,position:"relative"}}>
-                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
-                  <div style={{display:"flex",alignItems:"center",gap:8}}>
-                    <div style={{width:28,height:28,borderRadius:8,background:`${cc}18`,display:"flex",alignItems:"center",justifyContent:"center"}}>
-                      <Package size={14} color={cc}/>
-                    </div>
-                    <span style={{fontSize:13,fontWeight:700,color:cc}}>Produto #{i+1}</span>
-                    {item.name && <span style={{fontSize:12,color:C.muted}}>— {item.name}</span>}
+          {items.map((item,i)=>(
+            <div key={i} style={{background:"#F8FAFC",border:`1.5px solid ${C.border}`,borderRadius:14,padding:"16px",marginBottom:12,position:"relative"}}>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+                <div style={{display:"flex",alignItems:"center",gap:8}}>
+                  <div style={{width:28,height:28,borderRadius:8,background:"#EFF6FF",display:"flex",alignItems:"center",justifyContent:"center"}}>
+                    <Package size={14} color={C.blueM}/>
                   </div>
-                  {items.length>1 && (
-                    <button onClick={()=>remove(i)} style={{background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:8,padding:"4px 10px",cursor:"pointer",color:"#DC2626",fontFamily:"inherit",fontSize:11,fontWeight:700,display:"flex",alignItems:"center",gap:4}}>
-                      <Trash2 size={11}/> Remover
-                    </button>
-                  )}
+                  <span style={{fontSize:13,fontWeight:700,color:C.blueM}}>Produto #{i+1}</span>
+                  {item.name && <span style={{fontSize:12,color:C.muted}}>— {item.name}</span>}
                 </div>
-                <div style={{display:"grid",gridTemplateColumns:"110px 1fr 1fr 1fr",gap:10}}>
-                  <div><label style={lbl}><Hash size={9} color={C.muted}/>Código</label><input value={item.code} onChange={e=>setI(i,"code",e.target.value)} placeholder="EX-001" style={inp}/></div>
-                  <div><label style={lbl}><Type size={9} color={C.muted}/>Nome *</label><input value={item.name} onChange={e=>setI(i,"name",e.target.value)} placeholder="Nome do produto" style={inp}/></div>
-                  <div>
-                    <label style={lbl}><Tag size={9} color={C.muted}/>Categoria</label>
-                    <select value={item.category} onChange={e=>setI(i,"category",e.target.value)} style={sel}>
-                      {CATEGORIES.map(c=><option key={c}>{c}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label style={lbl}><Building2 size={9} color={C.muted}/>Marca</label>
-                    <select value={item.brand} onChange={e=>setI(i,"brand",e.target.value)} style={sel}>
-                      {BRANDS.map(b=><option key={b}>{b}</option>)}
-                    </select>
-                  </div>
-                  <div><label style={lbl}><DollarSign size={9} color={C.muted}/>Preço (R$)</label><input type="number" value={item.price||""} onChange={e=>setI(i,"price",parseFloat(e.target.value)||0)} placeholder="0,00" style={inp}/></div>
-                  <div><label style={lbl}><DollarSign size={9} color={C.muted}/>Custo (R$)</label><input type="number" value={item.cost||""} onChange={e=>setI(i,"cost",parseFloat(e.target.value)||0)} placeholder="0,00" style={inp}/></div>
-                  <div><label style={lbl}><Warehouse size={9} color={C.muted}/>Estoque</label><input type="number" value={item.stock||""} onChange={e=>setI(i,"stock",parseInt(e.target.value)||0)} placeholder="0" style={inp}/></div>
-                  <div><label style={lbl}><AlertTriangle size={9} color={C.muted}/>Mínimo</label><input type="number" value={item.minStock||""} onChange={e=>setI(i,"minStock",parseInt(e.target.value)||1)} placeholder="5" style={inp}/></div>
-                </div>
+                {items.length>1 && (
+                  <button onClick={()=>remove(i)} style={{background:"#FEF2F2",border:`1px solid #FECACA`,borderRadius:8,padding:"4px 10px",cursor:"pointer",color:C.danger,fontFamily:"inherit",fontSize:11,fontWeight:700,display:"flex",alignItems:"center",gap:4}}>
+                    <Trash2 size={11}/> Remover
+                  </button>
+                )}
               </div>
-            );
-          })}
-          <button onClick={add} style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"center",gap:8,background:"#EFF6FF",border:`2px dashed ${C.blue}55`,borderRadius:12,padding:"14px",cursor:"pointer",color:C.blue,fontSize:13,fontWeight:700,fontFamily:"inherit",marginTop:4}}>
+              <div style={{display:"grid",gridTemplateColumns:"110px 1fr 1fr 1fr",gap:10}}>
+                <div><label style={lbl}><Hash size={9} color={C.muted}/>Código</label><input value={item.code} onChange={e=>setI(i,"code",e.target.value)} placeholder="EX-001" style={inp}/></div>
+                <div><label style={lbl}><Type size={9} color={C.muted}/>Nome *</label><input value={item.name} onChange={e=>setI(i,"name",e.target.value)} placeholder="Nome do produto" style={inp}/></div>
+                <div>
+                  <label style={lbl}><Tag size={9} color={C.muted}/>Categoria</label>
+                  <select value={item.category} onChange={e=>setI(i,"category",e.target.value)} style={sel}>
+                    {CATEGORIES.map(c=><option key={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label style={lbl}><Building2 size={9} color={C.muted}/>Marca</label>
+                  <select value={item.brand} onChange={e=>setI(i,"brand",e.target.value)} style={sel}>
+                    {BRANDS.map(b=><option key={b}>{b}</option>)}
+                  </select>
+                </div>
+                <div><label style={lbl}><DollarSign size={9} color={C.muted}/>Preço (R$)</label><input type="number" value={item.price||""} onChange={e=>setI(i,"price",parseFloat(e.target.value)||0)} placeholder="0,00" style={inp}/></div>
+                <div><label style={lbl}><DollarSign size={9} color={C.muted}/>Custo (R$)</label><input type="number" value={item.cost||""} onChange={e=>setI(i,"cost",parseFloat(e.target.value)||0)} placeholder="0,00" style={inp}/></div>
+                <div><label style={lbl}><Warehouse size={9} color={C.muted}/>Estoque</label><input type="number" value={item.stock||""} onChange={e=>setI(i,"stock",parseInt(e.target.value)||0)} placeholder="0" style={inp}/></div>
+                <div><label style={lbl}><AlertTriangle size={9} color={C.muted}/>Mínimo</label><input type="number" value={item.minStock||""} onChange={e=>setI(i,"minStock",parseInt(e.target.value)||1)} placeholder="5" style={inp}/></div>
+              </div>
+            </div>
+          ))}
+          <button onClick={add} style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"center",gap:8,background:"#EFF6FF",border:`2px dashed ${C.blueM}55`,borderRadius:12,padding:"14px",cursor:"pointer",color:C.blueM,fontSize:13,fontWeight:700,fontFamily:"inherit",marginTop:4}}>
             <Plus size={15}/> Adicionar mais um produto
           </button>
         </div>
         <div style={{padding:"16px 24px",borderTop:`1px solid ${C.border}`,display:"flex",gap:10,flexShrink:0,background:"#F8FAFC",borderRadius:"0 0 22px 22px"}}>
           <button onClick={onClose} style={{flex:1,padding:"12px",borderRadius:11,border:`1px solid ${C.border}`,background:C.card,color:C.sub,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>Cancelar</button>
           <button onClick={()=>{onSave(items.filter(i=>i.name.trim()));onClose();}}
-            style={{flex:2,display:"flex",alignItems:"center",justifyContent:"center",gap:8,background:`linear-gradient(135deg,${C.blue},#2563EB)`,border:"none",borderRadius:11,padding:"12px",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",boxShadow:`0 4px 16px ${C.blue}44`}}>
+            style={{flex:2,display:"flex",alignItems:"center",justifyContent:"center",gap:8,background:`linear-gradient(135deg,${C.blue},${C.blueM})`,border:"none",borderRadius:11,padding:"12px",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",boxShadow:`0 4px 16px ${C.blueM}44`}}>
             <Save size={14}/> Cadastrar {items.filter(i=>i.name.trim()).length} Produto(s)
           </button>
         </div>
@@ -691,8 +697,8 @@ function ModalBatch({ onClose, onSave }:{onClose:()=>void;onSave:(items:Omit<Pro
 // ─── Toast ────────────────────────────────────────────────────────────────────
 function Toast({ msg, ok }: { msg:string; ok:boolean }) {
   return (
-    <div style={{position:"fixed",bottom:24,right:24,zIndex:2000,display:"flex",alignItems:"center",gap:10,padding:"13px 18px",borderRadius:14,background:"#fff",border:"1px solid #EEF2F8",borderLeft:`4px solid ${ok?"#10B981":"#EF4444"}`,boxShadow:"0 8px 32px rgba(15,23,42,0.14)",fontSize:13,fontWeight:600,color:C.text}}>
-      {ok ? <CheckCircle2 size={15} color="#10B981"/> : <AlertTriangle size={15} color="#EF4444"/>} {msg}
+    <div style={{position:"fixed",bottom:24,right:24,zIndex:2000,display:"flex",alignItems:"center",gap:10,padding:"13px 18px",borderRadius:14,background:"#fff",border:"1px solid #EEF2F8",borderLeft:`4px solid ${ok?C.success:C.danger}`,boxShadow:"0 8px 32px rgba(15,23,42,0.14)",fontSize:13,fontWeight:600,color:C.text}}>
+      {ok ? <CheckCircle2 size={15} color={C.success}/> : <AlertTriangle size={15} color={C.danger}/>} {msg}
     </div>
   );
 }
@@ -731,8 +737,8 @@ export default function Produtos() {
       if(av==null && bv==null) return 0;
       if(av==null) return sort.dir==="asc"?-1:1;
       if(bv==null) return sort.dir==="asc"?1:-1;
-      const comparison = typeof av === 'string' && typeof bv === 'string' ? av.localeCompare(bv) : (av < bv ? -1 : 1);
-      return comparison * (sort.dir==="asc"?1:-1);
+      const comparison = typeof av==='string'&&typeof bv==='string' ? av.localeCompare(bv) : (av<bv?-1:1);
+      return comparison*(sort.dir==="asc"?1:-1);
     });
   },[products,catFilter,activeOnly,stFilter,search,sort]);
 
@@ -768,99 +774,126 @@ export default function Produtos() {
       {modal==="batch" && <ModalBatch onClose={()=>setModal(null)} onSave={handleBatch}/>}
       {toast && <Toast msg={toast.msg} ok={toast.ok}/>}
 
-      {/* Header */}
-      <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginBottom:22}}>
+      {/* ── Hero Banner (mesmo padrão do Clientes) ── */}
+      <div style={{
+        background:`linear-gradient(130deg,${C.blue} 0%,#1E40AF 50%,${C.blueM} 100%)`,
+        borderRadius:18, padding:"24px 28px",
+        display:"flex", alignItems:"center", justifyContent:"space-between",
+        marginBottom:22, gap:16, flexWrap:"wrap" as const,
+        boxShadow:`0 8px 32px ${C.blue}33`, position:"relative", overflow:"hidden",
+      }}>
+        {/* Orbs decorativos */}
+        <div style={{position:"absolute",right:-30,top:-30,width:180,height:180,borderRadius:"50%",background:"rgba(255,255,255,0.06)",pointerEvents:"none"}}/>
+        <div style={{position:"absolute",right:60,bottom:-40,width:120,height:120,borderRadius:"50%",background:"rgba(255,255,255,0.04)",pointerEvents:"none"}}/>
+        <div style={{position:"absolute",left:-20,top:-20,width:100,height:100,borderRadius:"50%",background:`${C.orange}14`,pointerEvents:"none"}}/>
+
         <div>
-          <h2 style={{fontSize:20,fontWeight:800,color:C.text,margin:"0 0 4px"}}>Catálogo de Produtos</h2>
-          <p style={{fontSize:13,color:C.sub,margin:0}}>Gerencie o inventário completo — móveis, eletrônicos, acessórios e mais</p>
+          <h2 style={{fontSize:22,fontWeight:900,color:"#fff",margin:"0 0 10px",letterSpacing:"-0.3px"}}>
+            Catálogo de <span style={{color:"#FDE68A"}}>Produtos</span>
+          </h2>
+          <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap" as const}}>
+            <span style={{display:"flex",alignItems:"center",gap:5,fontSize:12,fontWeight:600,background:"rgba(255,255,255,0.12)",padding:"4px 10px",borderRadius:20,color:"#fff"}}>
+              <div style={{width:6,height:6,borderRadius:"50%",background:"#4ADE80"}}/> {kpis.ativos} ativos em catálogo
+            </span>
+            <span style={{display:"flex",alignItems:"center",gap:5,fontSize:12,color:"#BAE6FD"}}>
+              <Package size={12}/> {kpis.total} produtos cadastrados
+            </span>
+          </div>
         </div>
-        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-          <button style={{display:"flex",alignItems:"center",gap:6,background:C.card,border:`1px solid ${C.border}`,borderRadius:9,padding:"9px 16px",color:C.sub,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>
+
+        <div style={{display:"flex",gap:10,flexWrap:"wrap" as const}}>
+          <button style={{display:"flex",alignItems:"center",gap:7,background:"rgba(255,255,255,0.12)",color:"#fff",border:"1.5px solid rgba(255,255,255,0.22)",borderRadius:11,padding:"11px 18px",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>
             <Download size={14}/> Exportar
           </button>
           {isADM && (
             <>
-              <button onClick={()=>setModal("batch")} style={{display:"flex",alignItems:"center",gap:6,background:"#EFF6FF",border:"1px solid #BFDBFE",borderRadius:9,padding:"9px 16px",color:C.blue,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>
+              <button onClick={()=>setModal("batch")} style={{display:"flex",alignItems:"center",gap:7,background:"rgba(255,255,255,0.12)",color:"#fff",border:"1.5px solid rgba(255,255,255,0.22)",borderRadius:11,padding:"11px 18px",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>
                 <Layers size={14}/> Cadastro em Lote
               </button>
-              <button onClick={()=>setModal("new")} style={{display:"flex",alignItems:"center",gap:6,background:`linear-gradient(135deg,${C.blue},#2563EB)`,border:"none",borderRadius:9,padding:"9px 18px",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",boxShadow:`0 4px 14px ${C.blue}33`}}>
-                <Plus size={14}/> Novo Produto
+              <button onClick={()=>setModal("new")}
+                style={{display:"flex",alignItems:"center",gap:7,background:C.orange,color:"#fff",border:"none",borderRadius:11,padding:"11px 20px",fontSize:13,fontWeight:800,cursor:"pointer",fontFamily:"inherit",boxShadow:`0 4px 16px ${C.orange}55`,transition:"transform 0.15s"}}
+                onMouseEnter={e=>((e.currentTarget as HTMLElement).style.transform="translateY(-1px)")}
+                onMouseLeave={e=>((e.currentTarget as HTMLElement).style.transform="translateY(0)")}>
+                <Plus size={15}/> Novo Produto
               </button>
             </>
           )}
         </div>
       </div>
 
-      {/* KPIs */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:14,marginBottom:20}}>
-        {[
-          {label:"Total de Produtos", value:kpis.total,                              color:C.blue,    icon:"📦", sub:"cadastrados"},
-          {label:"Produtos Ativos",   value:kpis.ativos,                             color:"#10B981", icon:"✅", sub:"disponíveis"},
-          {label:"Críticos/Esgotados",value:kpis.criticos,                           color:"#EF4444", icon:"🚨", sub:"precisam de atenção"},
-          {label:"Categorias",        value:kpis.cats,                               color:"#8B5CF6", icon:"🏷️", sub:"tipos cadastrados"},
-          {label:"Valor em Catálogo", value:`R$ ${(kpis.valorTotal/1000).toFixed(0)}k`,color:C.orange,icon:"💰", sub:"estoque × preço"},
-        ].map(k=>(
-          <div key={k.label} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"18px",boxShadow:"0 1px 8px rgba(15,23,42,0.06)",position:"relative",overflow:"hidden"}}>
-            <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:k.color,borderRadius:"14px 14px 0 0"}}/>
-            <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
-              <span style={{fontSize:11,color:C.sub,fontWeight:600}}>{k.label}</span>
-              <span style={{fontSize:20}}>{k.icon}</span>
-            </div>
-            <div style={{fontSize:26,fontWeight:900,color:k.color,lineHeight:1}}>{k.value}</div>
-            <div style={{fontSize:11,color:C.muted,marginTop:4}}>{k.sub}</div>
-          </div>
-        ))}
+      {/* ── KPIs (mesmo padrão do Clientes) ── */}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:14,marginBottom:22}}>
+        <KpiCard label="Total de Produtos"    value={String(kpis.total)}                          icon="📦" accent={C.blueM}   trend={4.2}  trendNote="vs mês anterior"/>
+        <KpiCard label="Produtos Ativos"      value={String(kpis.ativos)}                         icon="✅" accent={C.success}  trend={6.1}  trendNote="disponíveis"/>
+        <KpiCard label="Críticos / Esgotados" value={String(kpis.criticos)}                       icon="🚨" accent={C.danger}   trend={-2.5} trendNote="precisam atenção"/>
+        <KpiCard label="Categorias"           value={String(kpis.cats)}                           icon="🏷️" accent="#8B5CF6"   trend={0.0}  trendNote="tipos cadastrados"/>
+        <KpiCard label="Valor em Catálogo"    value={`R$ ${(kpis.valorTotal/1000).toFixed(0)}k`} icon="💰" accent={C.orange}   trend={9.7}  trendNote="estoque × preço"/>
       </div>
 
       {kpis.criticos > 0 && (
         <div style={{display:"flex",alignItems:"center",gap:10,background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:12,padding:"12px 18px",marginBottom:18}}>
-          <AlertTriangle size={16} color="#DC2626"/>
-          <span style={{fontSize:13,color:"#DC2626",fontWeight:600}}>{kpis.criticos} produto(s) com estoque crítico ou esgotado — reposição necessária!</span>
+          <AlertTriangle size={16} color={C.danger}/>
+          <span style={{fontSize:13,color:C.danger,fontWeight:600}}>{kpis.criticos} produto(s) com estoque crítico ou esgotado — reposição necessária!</span>
         </div>
       )}
 
-      {/* Filtros */}
+      {/* ── Filtros (mesmo padrão do Clientes) ── */}
       <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"14px 16px",marginBottom:16}}>
         <div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"center"}}>
-          <div style={{position:"relative",flex:"1 1 220px"}}>
+          <div style={{position:"relative",flex:"1 1 260px"}}>
             <Search size={14} color={C.muted} style={{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",pointerEvents:"none"}}/>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar por nome, código, marca, modelo…" style={{...inp,paddingLeft:36}}/>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar por nome, código, marca, modelo…"
+              style={{...inp,paddingLeft:36}}
+              onFocus={e=>(e.target.style.borderColor=C.blueM)} onBlur={e=>(e.target.style.borderColor="#E2E8F0")}/>
           </div>
-          <div style={{display:"flex",alignItems:"center",gap:6,background:"#F8FAFC",border:`1px solid ${C.border}`,borderRadius:9,padding:"0 12px"}}>
-            <Filter size={13} color={C.muted}/>
+
+          {/* Filtro estoque */}
+          <div style={{display:"flex",background:"#F8FAFC",border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden"}}>
+            {(["Todos","ok","low","critical","out"] as const).map((s,i)=>{
+              const labels:Record<string,string> = {Todos:"Todos",ok:"Normal",low:"Baixo",critical:"Crítico",out:"Esgotado"};
+              return (
+                <button key={s} onClick={()=>setStFilter(s)}
+                  style={{padding:"9px 14px",border:"none",cursor:"pointer",background:stFilter===s?"#EFF6FF":"transparent",color:stFilter===s?C.blueM:C.sub,fontSize:12,fontWeight:stFilter===s?700:500,fontFamily:"inherit",borderRight:i<4?`1px solid ${C.border}`:"none",transition:"all 0.15s"}}>
+                  {labels[s]}
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{display:"flex",alignItems:"center",gap:6,background:"#F8FAFC",border:`1px solid ${C.border}`,borderRadius:10,padding:"0 12px"}}>
+            <BarChart2 size={13} color={C.muted}/>
             <select value={catFilter} onChange={e=>setCatFilter(e.target.value)} style={{...sel,background:"transparent",border:"none",padding:"9px 0",width:"auto"}}>
               <option value="Todas">Todas as categorias</option>
               {CATEGORIES.map(c=><option key={c}>{c}</option>)}
             </select>
           </div>
-          <div style={{display:"flex",alignItems:"center",gap:6,background:"#F8FAFC",border:`1px solid ${C.border}`,borderRadius:9,padding:"0 12px"}}>
-            <BarChart2 size={13} color={C.muted}/>
-            <select value={stFilter} onChange={e=>setStFilter(e.target.value)} style={{...sel,background:"transparent",border:"none",padding:"9px 0",width:"auto"}}>
-              <option value="Todos">Todos os estoques</option>
-              <option value="ok">Normal</option>
-              <option value="low">Baixo</option>
-              <option value="critical">Crítico</option>
-              <option value="out">Esgotado</option>
-            </select>
-          </div>
+
           <button onClick={()=>setActiveOnly(v=>!v)}
-            style={{display:"flex",alignItems:"center",gap:6,background:activeOnly?"#F0FDF4":C.card,border:`1px solid ${activeOnly?"#A7F3D0":C.border}`,borderRadius:9,padding:"9px 14px",color:activeOnly?"#10B981":C.sub,fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>
+            style={{display:"flex",alignItems:"center",gap:6,background:activeOnly?"#F0FDF4":C.card,border:`1px solid ${activeOnly?"#A7F3D0":C.border}`,borderRadius:10,padding:"9px 14px",color:activeOnly?C.success:C.sub,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>
             <CheckCircle2 size={14}/> Apenas ativos
           </button>
-          <div style={{display:"flex",background:"#F8FAFC",border:`1px solid ${C.border}`,borderRadius:9,overflow:"hidden",marginLeft:"auto"}}>
+
+          <button style={{display:"flex",alignItems:"center",gap:5,background:"#F8FAFC",border:`1px solid ${C.border}`,borderRadius:10,padding:"9px 14px",cursor:"pointer",fontSize:12,color:C.sub,fontFamily:"inherit"}}>
+            <RefreshCw size={12}/> Atualizar
+          </button>
+
+          <div style={{display:"flex",background:"#F8FAFC",border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden",marginLeft:"auto"}}>
             {(["grid","list"] as const).map(v=>(
               <button key={v} onClick={()=>setViewMode(v)}
-                style={{display:"flex",alignItems:"center",gap:5,padding:"9px 14px",border:"none",cursor:"pointer",background:viewMode===v?"#EFF6FF":"transparent",color:viewMode===v?C.blue:C.sub,fontSize:12,fontWeight:viewMode===v?700:500,fontFamily:"inherit"}}>
+                style={{display:"flex",alignItems:"center",gap:5,padding:"9px 14px",border:"none",cursor:"pointer",background:viewMode===v?"#EFF6FF":"transparent",color:viewMode===v?C.blueM:C.sub,fontSize:12,fontWeight:viewMode===v?700:500,fontFamily:"inherit"}}>
                 {v==="grid"?<Grid size={13}/>:<List size={13}/>}{v==="grid"?"Grid":"Lista"}
               </button>
             ))}
           </div>
-          <span style={{fontSize:12,color:C.muted}}>{filtered.length} produto(s)</span>
+
+          <span style={{fontSize:12,color:C.muted}}><strong style={{color:C.text}}>{filtered.length}</strong> produto(s)</span>
         </div>
+
+        {/* Pills de categoria */}
         <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}>
           {["Todas",...CATEGORIES].map(c=>{
             const active=catFilter===c;
-            const color=c==="Todas"?C.blue:(CAT_COLOR[c]??C.blue);
+            const color=c==="Todas"?C.blueM:(CAT_COLOR[c]??C.blueM);
             return (
               <button key={c} onClick={()=>setCatFilter(c)}
                 style={{display:"flex",alignItems:"center",gap:5,padding:"5px 13px",borderRadius:20,border:`1px solid ${active?color:C.border}`,background:active?`${color}18`:C.card,color:active?color:C.sub,fontSize:12,fontWeight:active?700:500,cursor:"pointer",fontFamily:"inherit",transition:"all 0.15s"}}>
@@ -871,7 +904,7 @@ export default function Produtos() {
         </div>
       </div>
 
-      {/* Grid */}
+      {/* ── Grid ── */}
       {viewMode==="grid" && (
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(230px,1fr))",gap:14}}>
           {filtered.length===0 && (
@@ -880,13 +913,14 @@ export default function Produtos() {
             </div>
           )}
           {filtered.map(p=>{
-            const cc=CAT_COLOR[p.category]??C.blue;
+            const cc=CAT_COLOR[p.category]??C.blueM;
             const st=stockStatus(p);
             const cfg=stockCfg[st];
             const margin=p.price>0?((p.price-p.cost)/p.price*100).toFixed(0):"0";
-            const displayBrand = p.brand==="Outros"?(p.brandCustom||p.brand):p.brand;
+            const displayBrand=p.brand==="Outros"?(p.brandCustom||p.brand):p.brand;
             return (
-              <div key={p.id} style={{background:C.card,border:`1.5px solid ${st==="out"?"#C4B5FD":st==="critical"?"#FECACA":C.border}`,borderRadius:16,display:"flex",flexDirection:"column",position:"relative",boxShadow:"0 1px 8px rgba(15,23,42,0.06)",transition:"all 0.2s",overflow:"hidden"}}
+              <div key={p.id}
+                style={{background:C.card,border:`1.5px solid ${st==="out"?"#C4B5FD":st==="critical"?"#FECACA":C.border}`,borderRadius:16,display:"flex",flexDirection:"column",position:"relative",boxShadow:"0 1px 8px rgba(15,23,42,0.06)",transition:"all 0.2s",overflow:"hidden"}}
                 onMouseEnter={e=>{(e.currentTarget as HTMLElement).style.transform="translateY(-2px)";(e.currentTarget as HTMLElement).style.boxShadow=`0 8px 28px ${cc}20`;}}
                 onMouseLeave={e=>{(e.currentTarget as HTMLElement).style.transform="translateY(0)";(e.currentTarget as HTMLElement).style.boxShadow="0 1px 8px rgba(15,23,42,0.06)";}}>
                 <div style={{height:4,background:cc,borderRadius:"16px 16px 0 0"}}/>
@@ -901,7 +935,7 @@ export default function Produtos() {
                       <Package size={20} color={cc}/>
                     </div>
                     <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:4}}>
-                      <div style={{width:8,height:8,borderRadius:"50%",background:p.active?"#10B981":"#94A3B8"}}/>
+                      <div style={{width:8,height:8,borderRadius:"50%",background:p.active?C.success:"#94A3B8"}}/>
                       <span style={{fontSize:10,fontWeight:700,color:cfg.color,background:cfg.bg,border:`1px solid ${cfg.border}`,borderRadius:20,padding:"2px 7px"}}>{cfg.label}</span>
                     </div>
                   </div>
@@ -913,12 +947,12 @@ export default function Produtos() {
                   <Stars rating={p.rating}/>
                   {p.tags.length>0 && (
                     <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
-                      {p.tags.map(t=><span key={t} style={{fontSize:10,fontWeight:700,background:`${cc}14`,color:cc,borderRadius:20,padding:"2px 7px"}}>{t}</span>)}
+                      {p.tags.map(t=><span key={t} style={{fontSize:10,fontWeight:700,background:`${C.blueM}14`,color:C.blueM,borderRadius:20,padding:"2px 7px"}}>{t}</span>)}
                     </div>
                   )}
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginTop:"auto"}}>
                     <div>
-                      <p style={{fontSize:18,fontWeight:900,color:"#059669",margin:0}}>{fmtBRL(p.price)}</p>
+                      <p style={{fontSize:18,fontWeight:900,color:C.success,margin:0}}>{fmtBRL(p.price)}</p>
                       <p style={{fontSize:11,color:C.muted,margin:0}}>Margem: <span style={{color:C.orange,fontWeight:700}}>{margin}%</span></p>
                     </div>
                     <div style={{textAlign:"right"}}>
@@ -932,7 +966,7 @@ export default function Produtos() {
                   </div>
                   <div style={{display:"flex",gap:6,paddingTop:6,borderTop:`1px solid ${C.border}`}} onClick={e=>e.stopPropagation()}>
                     <button onClick={()=>{setSelected(p);setModal("detail");}}
-                      style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,background:"#EFF6FF",border:"1px solid #BFDBFE",borderRadius:8,padding:"7px",cursor:"pointer",color:C.blue,fontSize:12,fontWeight:600,fontFamily:"inherit"}}>
+                      style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,background:"#EFF6FF",border:`1px solid #BFDBFE`,borderRadius:8,padding:"7px",cursor:"pointer",color:C.blueM,fontSize:12,fontWeight:600,fontFamily:"inherit"}}>
                       <Eye size={13}/> Ver
                     </button>
                     {isADM && (
@@ -942,7 +976,7 @@ export default function Produtos() {
                           <Edit2 size={13}/> Editar
                         </button>
                         <button onClick={()=>handleDelete(p)}
-                          style={{display:"flex",alignItems:"center",justifyContent:"center",background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:8,padding:"7px 9px",cursor:"pointer",color:"#DC2626",fontFamily:"inherit"}}>
+                          style={{display:"flex",alignItems:"center",justifyContent:"center",background:"#FEF2F2",border:`1px solid #FECACA`,borderRadius:8,padding:"7px 9px",cursor:"pointer",color:C.danger,fontFamily:"inherit"}}>
                           <Trash2 size={13}/>
                         </button>
                       </>
@@ -955,21 +989,21 @@ export default function Produtos() {
         </div>
       )}
 
-      {/* List */}
+      {/* ── List ── */}
       {viewMode==="list" && (
         <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,overflow:"hidden",boxShadow:"0 1px 8px rgba(15,23,42,0.06)"}}>
           <div style={{overflowX:"auto"}}>
             <table style={{width:"100%",borderCollapse:"collapse",minWidth:900}}>
               <thead>
-                <tr style={{background:"#F8FAFC",borderBottom:`1px solid ${C.border}`}}>
+                <tr style={{background:"#F8FAFC"}}>
                   {[{h:"Código",col:"code"},{h:"Produto",col:"name"},{h:"Categoria",col:"category"},{h:"Marca",col:"brand"},{h:"Preço",col:"price"},{h:"Margem",col:null},{h:"Estoque",col:"stock"},{h:"Status",col:"active"},{h:"Avaliação",col:"rating"},{h:"",col:null}].map(({h,col})=>(
                     <th key={h} onClick={()=>col&&toggleSort(col)}
-                      style={{padding:"11px 14px",textAlign:"left",fontSize:11,fontWeight:700,color:C.muted,letterSpacing:"0.07em",cursor:col?"pointer":"default",whiteSpace:"nowrap",userSelect:"none"}}>
+                      style={{padding:"11px 14px",textAlign:"left",fontSize:11,fontWeight:700,color:C.muted,letterSpacing:"0.07em",cursor:col?"pointer":"default",whiteSpace:"nowrap",userSelect:"none",borderBottom:`1px solid ${C.border}`}}>
                       <span style={{display:"inline-flex",alignItems:"center",gap:4}}>
                         {h}
                         {col&&<span style={{display:"inline-flex",flexDirection:"column",verticalAlign:"middle"}}>
-                          <ChevronUp size={9} color={sort.col===col&&sort.dir==="asc"?C.blue:"#CBD5E1"}/>
-                          <ChevronDown size={9} color={sort.col===col&&sort.dir==="desc"?C.blue:"#CBD5E1"} style={{marginTop:-2}}/>
+                          <ChevronUp size={9} color={sort.col===col&&sort.dir==="asc"?C.blueM:"#CBD5E1"}/>
+                          <ChevronDown size={9} color={sort.col===col&&sort.dir==="desc"?C.blueM:"#CBD5E1"} style={{marginTop:-2}}/>
                         </span>}
                       </span>
                     </th>
@@ -979,15 +1013,16 @@ export default function Produtos() {
               <tbody>
                 {filtered.length===0&&<tr><td colSpan={10} style={{padding:48,textAlign:"center",color:C.muted,fontSize:14}}><div style={{fontSize:36,marginBottom:10}}>🔍</div>Nenhum produto encontrado</td></tr>}
                 {filtered.map((p,i)=>{
-                  const cc=CAT_COLOR[p.category]??C.blue;
+                  const cc=CAT_COLOR[p.category]??C.blueM;
                   const st=stockStatus(p);
                   const cfg=stockCfg[st];
                   const margin=p.price>0?((p.price-p.cost)/p.price*100).toFixed(0):"0";
                   const displayBrand=p.brand==="Outros"?(p.brandCustom||p.brand):p.brand;
                   return (
-                    <tr key={p.id} style={{borderBottom:`1px solid ${C.border}`,background:i%2===0?"#fff":"#FAFBFF",transition:"background 0.12s"}}
+                    <tr key={p.id}
+                      style={{borderBottom:`1px solid ${C.bg}`,background:i%2===0?C.card:"#FAFBFF",transition:"background 0.12s"}}
                       onMouseEnter={e=>((e.currentTarget as HTMLElement).style.background="#F0F7FF")}
-                      onMouseLeave={e=>((e.currentTarget as HTMLElement).style.background=i%2===0?"#fff":"#FAFBFF")}>
+                      onMouseLeave={e=>((e.currentTarget as HTMLElement).style.background=i%2===0?C.card:"#FAFBFF")}>
                       <td style={{padding:"12px 14px"}}><code style={{fontSize:12,color:cc,background:`${cc}12`,borderRadius:5,padding:"2px 7px",fontWeight:700}}>{p.code}</code></td>
                       <td style={{padding:"12px 14px"}}>
                         <div style={{display:"flex",alignItems:"center",gap:8}}>
@@ -1000,7 +1035,7 @@ export default function Produtos() {
                       </td>
                       <td style={{padding:"12px 14px"}}><span style={{fontSize:11,fontWeight:700,color:cc,background:`${cc}14`,borderRadius:20,padding:"3px 10px"}}>{p.category}</span></td>
                       <td style={{padding:"12px 14px",fontSize:13,color:C.sub}}>{displayBrand}</td>
-                      <td style={{padding:"12px 14px",fontSize:14,fontWeight:800,color:"#059669"}}>{fmtBRL(p.price)}</td>
+                      <td style={{padding:"12px 14px",fontSize:14,fontWeight:800,color:C.success}}>{fmtBRL(p.price)}</td>
                       <td style={{padding:"12px 14px",fontSize:13,fontWeight:700,color:C.orange}}>{margin}%</td>
                       <td style={{padding:"12px 14px"}}>
                         <div>
@@ -1010,15 +1045,17 @@ export default function Produtos() {
                           </div>
                         </div>
                       </td>
-                      <td style={{padding:"12px 14px"}}><span style={{fontSize:11,fontWeight:700,color:cfg.color,background:cfg.bg,border:`1px solid ${cfg.border}`,borderRadius:20,padding:"3px 10px",display:"inline-block",whiteSpace:"nowrap"}}>{cfg.label}</span></td>
+                      <td style={{padding:"12px 14px"}}>
+                        <span style={{fontSize:11,fontWeight:700,color:cfg.color,background:cfg.bg,border:`1px solid ${cfg.border}`,borderRadius:20,padding:"3px 10px",display:"inline-block",whiteSpace:"nowrap"}}>{cfg.label}</span>
+                      </td>
                       <td style={{padding:"12px 14px"}}><Stars rating={p.rating}/></td>
                       <td style={{padding:"12px 14px"}}>
                         <div style={{display:"flex",gap:6}}>
-                          <button onClick={()=>{setSelected(p);setModal("detail");}} style={{background:"#EFF6FF",border:"1px solid #BFDBFE",borderRadius:8,padding:"5px 10px",cursor:"pointer",color:C.blue,fontSize:12,fontFamily:"inherit",fontWeight:600,display:"flex",alignItems:"center",gap:4}}><Eye size={12}/> Ver</button>
+                          <button onClick={()=>{setSelected(p);setModal("detail");}} style={{background:"#EFF6FF",border:`1px solid #BFDBFE`,borderRadius:8,padding:"5px 10px",cursor:"pointer",color:C.blueM,fontSize:12,fontFamily:"inherit",fontWeight:600,display:"flex",alignItems:"center",gap:4}}><Eye size={12}/> Ver</button>
                           {isADM&&(
                             <>
                               <button onClick={()=>{setSelected(p);setModal("edit");}} style={{background:"#FFFBEB",border:"1px solid #FDE68A",borderRadius:8,padding:"5px 8px",cursor:"pointer",color:"#D97706",fontFamily:"inherit"}}><Edit2 size={12}/></button>
-                              <button onClick={()=>handleDelete(p)} style={{background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:8,padding:"5px 8px",cursor:"pointer",color:"#DC2626",fontFamily:"inherit"}}><Trash2 size={12}/></button>
+                              <button onClick={()=>handleDelete(p)} style={{background:"#FEF2F2",border:`1px solid #FECACA`,borderRadius:8,padding:"5px 8px",cursor:"pointer",color:C.danger,fontFamily:"inherit"}}><Trash2 size={12}/></button>
                             </>
                           )}
                         </div>
@@ -1029,12 +1066,26 @@ export default function Produtos() {
               </tbody>
             </table>
           </div>
-          <div style={{padding:"12px 18px",borderTop:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-            <span style={{fontSize:12,color:C.sub}}>{filtered.length} de {products.length} produtos</span>
-            <span style={{fontSize:12,color:C.muted}}>Atualizado agora mesmo</span>
+          <div style={{padding:"13px 18px",borderTop:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center",background:"#F8FAFC"}}>
+            <span style={{fontSize:12,color:C.sub}}>
+              Exibindo <strong style={{color:C.text}}>{filtered.length}</strong> de <strong style={{color:C.text}}>{products.length}</strong> produtos
+            </span>
+            <div style={{display:"flex",alignItems:"center",gap:6,fontSize:12,color:C.muted}}>
+              <div style={{width:6,height:6,borderRadius:"50%",background:"#4ADE80"}}/>
+              Atualizado agora mesmo
+            </div>
           </div>
         </div>
       )}
+
+      <style>{`
+        @media(max-width:960px){
+          div[style*="repeat(auto-fit,minmax(200px"]{grid-template-columns:1fr 1fr !important}
+        }
+        @media(max-width:520px){
+          div[style*="repeat(auto-fit,minmax(200px"]{grid-template-columns:1fr !important}
+        }
+      `}</style>
     </div>
   );
 }
