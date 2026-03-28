@@ -1,18 +1,17 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode } from "react";
 
 export type Profile = "ADM" | "Funcionário" | "Vendedor";
 
 export interface AuthUser {
-  name: string;
-  email: string;
+  name:    string;
+  email:   string;
   profile: Profile;
   loginAt: string;
 }
 
-// ── Permissões por perfil ─────────────────────────────────────────
 export const PERMISSIONS: Record<Profile, string[]> = {
   ADM: [
-    "dashboard", "vendas", "scanner", "comprovante",
+    "dashboard", "vendas", "pagamentos", "scanner", "comprovante",
     "historico-vendas", "estoque", "produtos", "clientes",
     "financeiro", "relatorios", "usuarios", "notificacoes", "configuracoes",
   ],
@@ -20,15 +19,16 @@ export const PERMISSIONS: Record<Profile, string[]> = {
     "dashboard", "estoque", "produtos", "clientes", "scanner",
   ],
   Vendedor: [
-    "dashboard", "vendas", "scanner", "comprovante", "historico-vendas",
+    "dashboard", "vendas", "pagamentos", "scanner", "comprovante", "historico-vendas",
   ],
 };
 
 interface AuthCtx {
-  user: AuthUser | null;
-  login: (user: AuthUser) => void;
-  logout: () => void;
+  user:      AuthUser | null;
+  login:     (user: AuthUser, token: string, remember?: boolean) => void;
+  logout:    () => void;
   hasAccess: (page: string) => boolean;
+  getToken:  () => string | null;
 }
 
 const AuthContext = createContext<AuthCtx>({} as AuthCtx);
@@ -36,19 +36,22 @@ const AuthContext = createContext<AuthCtx>({} as AuthCtx);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(() => {
     try {
-      const s = sessionStorage.getItem("cam_user");
+      const s = sessionStorage.getItem("cam_user") ?? localStorage.getItem("cam_user");
       return s ? JSON.parse(s) : null;
     } catch { return null; }
   });
 
-  const login = (u: AuthUser) => {
+  const login = (u: AuthUser, token: string, remember = false) => {
+    const data = JSON.stringify({ ...u, token });
+    sessionStorage.setItem("cam_user", data);
+    if (remember) localStorage.setItem("cam_user", data);
     setUser(u);
-    sessionStorage.setItem("cam_user", JSON.stringify(u));
   };
 
   const logout = () => {
     setUser(null);
     sessionStorage.removeItem("cam_user");
+    localStorage.removeItem("cam_user");
   };
 
   const hasAccess = (page: string) => {
@@ -56,8 +59,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return PERMISSIONS[user.profile].includes(page);
   };
 
+  const getToken = (): string | null => {
+    try {
+      const s = sessionStorage.getItem("cam_user") ?? localStorage.getItem("cam_user");
+      return s ? JSON.parse(s)?.token ?? null : null;
+    } catch { return null; }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, hasAccess }}>
+    <AuthContext.Provider value={{ user, login, logout, hasAccess, getToken }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,0 +1,254 @@
+// prisma/schema.prisma
+// Banco de dados: Casa das Antenas Móveis
+// Para aplicar: npx prisma migrate dev --name init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Usuários do sistema ──────────────────────────────────────────────────────
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  senha     String
+  perfil    Perfil   @default(Vendedor)
+  ativo     Boolean  @default(true)
+  criadoEm  DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  vendas    Venda[]
+  @@map("usuarios")
+}
+
+enum Perfil {
+  ADM
+  Funcionário
+  Vendedor
+}
+
+// ─── Categorias de produto ────────────────────────────────────────────────────
+model Categoria {
+  id       Int       @id @default(autoincrement())
+  nome     String    @unique
+  emoji    String    @default("📦")
+  produtos Produto[]
+
+  @@map("categorias")
+}
+
+// ─── Fornecedores ─────────────────────────────────────────────────────────────
+model Fornecedor {
+  id       Int       @id @default(autoincrement())
+  nome     String
+  cnpj     String?   @unique
+  telefone String?
+  email    String?
+  ativo    Boolean   @default(true)
+  criadoEm DateTime  @default(now())
+
+  entradas EntradaEstoque[]
+  @@map("fornecedores")
+}
+
+// ─── Produtos ─────────────────────────────────────────────────────────────────
+model Produto {
+  id           Int       @id @default(autoincrement())
+  codigo       String    @unique  // EAN-13 ou código interno
+  sku          String    @unique
+  nome         String
+  descricao    String?
+  preco        Decimal   @db.Decimal(10, 2)
+  precoCusto   Decimal   @db.Decimal(10, 2)
+  estoque      Int       @default(0)
+  estoqueMin   Int       @default(0)
+  unidade      String    @default("un")
+  ncm          String?   // Código fiscal NCM
+  cfop         String?   // Ex: 5102
+  cst          String?   // Ex: 400
+  ativo        Boolean   @default(true)
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+
+  categoriaId  Int
+  categoria    Categoria @relation(fields: [categoriaId], references: [id])
+
+  itensVenda   ItemVenda[]
+  itensEntrada ItemEntrada[]
+
+  @@map("produtos")
+}
+
+// ─── Clientes ─────────────────────────────────────────────────────────────────
+model Cliente {
+  id       Int      @id @default(autoincrement())
+  nome     String
+  cpf      String?  @unique
+  telefone String?
+  email    String?
+  endereco String?
+  cidade   String?
+  ativo    Boolean  @default(true)
+  criadoEm DateTime @default(now())
+
+  vendas     Venda[]
+  pagamentos Pagamento[]
+
+  @@map("clientes")
+}
+
+// ─── Vendas ───────────────────────────────────────────────────────────────────
+model Venda {
+  id          Int          @id @default(autoincrement())
+  numero      String       @unique  // Ex: PDV-0147
+  status      StatusVenda  @default(CONCLUIDA)
+  desconto    Decimal      @default(0) @db.Decimal(10, 2)
+  subtotal    Decimal      @db.Decimal(10, 2)
+  total       Decimal      @db.Decimal(10, 2)
+  pagamento   String       // PIX, Dinheiro, Cartão...
+  troco       Decimal      @default(0) @db.Decimal(10, 2)
+  observacao  String?
+  criadoEm   DateTime     @default(now())
+
+  clienteId   Int?
+  cliente     Cliente?     @relation(fields: [clienteId], references: [id])
+  usuarioId   Int
+  usuario     Usuario      @relation(fields: [usuarioId], references: [id])
+
+  itens       ItemVenda[]
+  pagamentos  Pagamento[]
+
+  @@map("vendas")
+}
+
+enum StatusVenda {
+  ORCAMENTO
+  CONCLUIDA
+  CANCELADA
+}
+
+// ─── Itens de venda ───────────────────────────────────────────────────────────
+model ItemVenda {
+  id         Int     @id @default(autoincrement())
+  qty        Int
+  precoUnit  Decimal @db.Decimal(10, 2)
+  desconto   Decimal @default(0) @db.Decimal(10, 2)
+  total      Decimal @db.Decimal(10, 2)
+
+  vendaId    Int
+  venda      Venda   @relation(fields: [vendaId], references: [id], onDelete: Cascade)
+  produtoId  Int
+  produto    Produto @relation(fields: [produtoId], references: [id])
+
+  @@map("itens_venda")
+}
+
+// ─── Entrada de estoque (NF do fornecedor) ────────────────────────────────────
+model EntradaEstoque {
+  id           Int      @id @default(autoincrement())
+  nfNumero     String?
+  nfData       DateTime?
+  totalCusto   Decimal  @db.Decimal(10, 2)
+  observacao   String?
+  criadoEm     DateTime @default(now())
+
+  fornecedorId Int?
+  fornecedor   Fornecedor? @relation(fields: [fornecedorId], references: [id])
+
+  itens        ItemEntrada[]
+
+  @@map("entradas_estoque")
+}
+
+// ─── Itens de entrada ─────────────────────────────────────────────────────────
+model ItemEntrada {
+  id          Int     @id @default(autoincrement())
+  qty         Int
+  precoCusto  Decimal @db.Decimal(10, 2)
+
+  entradaId   Int
+  entrada     EntradaEstoque @relation(fields: [entradaId], references: [id], onDelete: Cascade)
+  produtoId   Int
+  produto     Produto        @relation(fields: [produtoId], references: [id])
+
+  @@map("itens_entrada")
+}
+
+// ─── Pagamentos / Acordos ─────────────────────────────────────────────────────
+model Pagamento {
+  id          Int           @id @default(autoincrement())
+  codigo      String        @unique
+  descricao   String
+  tipo        TipoAcordo
+  formaPag    String
+  valorTotal  Decimal       @db.Decimal(10, 2)
+  valorPago   Decimal       @default(0) @db.Decimal(10, 2)
+  status      StatusPag     @default(PENDENTE)
+  alertaDias  Int           @default(3)
+  lembrete    Boolean       @default(false)
+  observacao  String?
+  criadoEm   DateTime      @default(now())
+
+  clienteId   Int?
+  cliente     Cliente?      @relation(fields: [clienteId], references: [id])
+  vendaId     Int?
+  venda       Venda?        @relation(fields: [vendaId], references: [id])
+
+  parcelas    Parcela[]
+
+  @@map("pagamentos")
+}
+
+enum TipoAcordo {
+  PARCELADO
+  MENSAL
+  SEMANAL
+  AVISTA
+}
+
+enum StatusPag {
+  PENDENTE
+  PARCIAL
+  PAGO
+  VENCIDO
+  CANCELADO
+}
+
+// ─── Parcelas ─────────────────────────────────────────────────────────────────
+model Parcela {
+  id          Int       @id @default(autoincrement())
+  numero      Int
+  vencimento  DateTime
+  valor       Decimal   @db.Decimal(10, 2)
+  pago        Boolean   @default(false)
+  dataPag     DateTime?
+  formaPag    String?
+  observacao  String?
+
+  pagamentoId Int
+  pagamento   Pagamento @relation(fields: [pagamentoId], references: [id], onDelete: Cascade)
+
+  historico   HistoricoParcela[]
+
+  @@map("parcelas")
+}
+
+// ─── Histórico de parcelas ────────────────────────────────────────────────────
+model HistoricoParcela {
+  id        Int      @id @default(autoincrement())
+  acao      String   // "Baixa registrada", "Editado", etc
+  valor     Decimal  @db.Decimal(10, 2)
+  formaPag  String?
+  usuario   String
+  criadoEm DateTime @default(now())
+
+  parcelaId Int
+  parcela   Parcela  @relation(fields: [parcelaId], references: [id], onDelete: Cascade)
+
+  @@map("historico_parcelas")
+}

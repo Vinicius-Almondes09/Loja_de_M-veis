@@ -17,11 +17,12 @@ import Clientes      from '@/pages/func/Clientes'
 import Vendas        from '@/pages/func/Vendas'
 import Scanner       from '@/pages/func/Scanner'
 import Comprovante   from '@/pages/func/Comprovante'
+import Pagamentos    from '@/pages/admin/Pagamentos'
 import Financeiro    from '@/pages/admin/Financeiro'
 import Relatorios    from '@/pages/admin/Relatorios'
 import Usuarios      from '@/pages/admin/Usuarios'
-import Configuracoes   from '@/pages/admin/Configuracoes'
-import Notificacoes    from '@/pages/Notificacoes'
+import Configuracoes from '@/pages/admin/Configuracoes'
+import Notificacoes  from '@/pages/Notificacoes'
 
 export default function App() {
   return (
@@ -62,6 +63,12 @@ export default function App() {
           <Route path="/vendas" element={
             <ProtectedRoute page="vendas">
               <MainLayout><Vendas /></MainLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/pagamentos" element={
+            <ProtectedRoute page="pagamentos">
+              <MainLayout><Pagamentos /></MainLayout>
             </ProtectedRoute>
           } />
 

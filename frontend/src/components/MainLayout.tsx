@@ -6,36 +6,39 @@ import {
   LayoutDashboard, Package, Boxes, ShoppingCart, Users,
   BarChart2, Wallet, Settings, LogOut, Bell, Search,
   Menu, X, FileText, BookOpen, Scan, UserCog,
+  CircleDollarSign,
 } from "lucide-react";
 
 const NAV_MAP = [
-  { group:"PRINCIPAL",     page:"dashboard",       icon:LayoutDashboard, label:"Dashboard",           path:"/dashboard"       },
-  { group:"PRINCIPAL",     page:"vendas",          icon:ShoppingCart,    label:"Vendas",              path:"/vendas"          },
-  { group:"PRINCIPAL",     page:"scanner",         icon:Scan,            label:"Scanner Cód. Barras", path:"/scanner"         },
-  { group:"PRINCIPAL",     page:"comprovante",     icon:FileText,        label:"Comprovante / NF-e",  path:"/comprovante"     },
-  { group:"GESTÃO",        page:"estoque",         icon:Boxes,           label:"Estoque",             path:"/estoque"         },
-  { group:"GESTÃO",        page:"produtos",        icon:Package,         label:"Produtos",            path:"/produtos"        },
-  { group:"GESTÃO",        page:"clientes",        icon:Users,           label:"Clientes",            path:"/clientes"        },
-  { group:"GESTÃO",        page:"financeiro",      icon:Wallet,          label:"Financeiro",          path:"/financeiro"      },
-  { group:"GESTÃO",        page:"relatorios",      icon:BarChart2,       label:"Relatórios",          path:"/relatorios"      },
-  { group:"CONFIGURAÇÕES", page:"notificacoes",    icon:Bell,            label:"Notificações",        path:"/notificacoes"    },
-  { group:"CONFIGURAÇÕES", page:"usuarios",        icon:UserCog,         label:"Usuários & Acesso",   path:"/usuarios"        },
-  { group:"CONFIGURAÇÕES", page:"configuracoes",   icon:Settings,        label:"Configurações",       path:"/configuracoes"   },
+  { group:"PRINCIPAL",     page:"dashboard",       icon:LayoutDashboard,    label:"Dashboard",           path:"/dashboard"       },
+  { group:"PRINCIPAL",     page:"vendas",          icon:ShoppingCart,       label:"Vendas",              path:"/vendas"          },
+  { group:"PRINCIPAL",     page:"pagamentos",      icon:CircleDollarSign,   label:"Pagamentos",          path:"/pagamentos"      },
+  { group:"PRINCIPAL",     page:"scanner",         icon:Scan,               label:"Scanner Cód. Barras", path:"/scanner"         },
+  { group:"PRINCIPAL",     page:"comprovante",     icon:FileText,           label:"Comprovante / NF-e",  path:"/comprovante"     },
+  { group:"GESTÃO",        page:"estoque",         icon:Boxes,              label:"Estoque",             path:"/estoque"         },
+  { group:"GESTÃO",        page:"produtos",        icon:Package,            label:"Produtos",            path:"/produtos"        },
+  { group:"GESTÃO",        page:"clientes",        icon:Users,              label:"Clientes",            path:"/clientes"        },
+  { group:"GESTÃO",        page:"financeiro",      icon:Wallet,             label:"Financeiro",          path:"/financeiro"      },
+  { group:"GESTÃO",        page:"relatorios",      icon:BarChart2,          label:"Relatórios",          path:"/relatorios"      },
+  { group:"CONFIGURAÇÕES", page:"notificacoes",    icon:Bell,               label:"Notificações",        path:"/notificacoes"    },
+  { group:"CONFIGURAÇÕES", page:"usuarios",        icon:UserCog,            label:"Usuários & Acesso",   path:"/usuarios"        },
+  { group:"CONFIGURAÇÕES", page:"configuracoes",   icon:Settings,           label:"Configurações",       path:"/configuracoes"   },
 ];
 
 const PAGE_TITLES: Record<string,{title:string;sub:string}> = {
-  "/dashboard":     {title:"Dashboard",          sub:"Visão Geral"              },
-  "/vendas":        {title:"Vendas",             sub:"Gestão de Vendas"         },
-  "/scanner":       {title:"Scanner",            sub:"Leitor de Código"         },
-  "/comprovante":   {title:"Comprovante / NF-e", sub:"Documentos Fiscais"       },
-  "/estoque":       {title:"Estoque",            sub:"Controle de Inventário"   },
-  "/produtos":      {title:"Produtos",           sub:"Catálogo de Produtos"     },
-  "/clientes":      {title:"Clientes",           sub:"Base de Clientes"         },
-  "/financeiro":    {title:"Financeiro",         sub:"Gestão Financeira"        },
-  "/relatorios":    {title:"Relatórios",         sub:"Análises e Exportações"   },
-  "/notificacoes":  {title:"Notificações",       sub:"Central de Notificações"  },
-  "/usuarios":      {title:"Usuários & Acesso",  sub:"Controle de Acesso"       },
-  "/configuracoes": {title:"Configurações",      sub:"Configurações do Sistema" },
+  "/dashboard":     {title:"Dashboard",            sub:"Visão Geral"              },
+  "/vendas":        {title:"Vendas",               sub:"Gestão de Vendas"         },
+  "/pagamentos":    {title:"Pagamentos",           sub:"Controle de Pagamentos"   },
+  "/scanner":       {title:"Scanner",              sub:"Leitor de Código"         },
+  "/comprovante":   {title:"Comprovante / NF-e",   sub:"Documentos Fiscais"       },
+  "/estoque":       {title:"Estoque",              sub:"Controle de Inventário"   },
+  "/produtos":      {title:"Produtos",             sub:"Catálogo de Produtos"     },
+  "/clientes":      {title:"Clientes",             sub:"Base de Clientes"         },
+  "/financeiro":    {title:"Financeiro",           sub:"Gestão Financeira"        },
+  "/relatorios":    {title:"Relatórios",           sub:"Análises e Exportações"   },
+  "/notificacoes":  {title:"Notificações",         sub:"Central de Notificações"  },
+  "/usuarios":      {title:"Usuários & Acesso",    sub:"Controle de Acesso"       },
+  "/configuracoes": {title:"Configurações",        sub:"Configurações do Sistema" },
 };
 
 // Número de notificações não lidas (mock — substitua por contexto/API real)
@@ -110,7 +113,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
               <p style={{fontSize:10,fontWeight:700,color:"#94A3B8",letterSpacing:"0.12em",padding:"8px 10px 4px",margin:0}}>{grpTitle}</p>
             )}
             {items.map(item=>{
-              const Icon  = item.icon;
+              const Icon   = item.icon;
               const active = location.pathname === item.path;
               const isNotif = item.page === "notificacoes";
 
